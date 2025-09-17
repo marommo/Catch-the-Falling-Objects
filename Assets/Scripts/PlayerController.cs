@@ -19,6 +19,8 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // אם המשחק נגמר — לא מקבלים כניסת שחקן
+        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
         float move = Input.GetAxisRaw("Horizontal");
         transform.Translate(Vector3.right * move * speed * Time.deltaTime);
 

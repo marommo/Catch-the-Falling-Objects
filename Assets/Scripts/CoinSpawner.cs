@@ -4,6 +4,7 @@ using System.Collections;
 public class CoinSpawner : MonoBehaviour
 {
     public GameObject coinPrefab;
+    public CoinPool coinPool; // optional, assign in inspector to use pooling
     public float spawnInterval = 1.0f;
     public float spawnXMargin = 0.05f;
     public float minSpawnInterval = 0.25f; // לא נרצה שייפתחו מטבעות יותר מהר מזה
@@ -45,6 +46,13 @@ public class CoinSpawner : MonoBehaviour
         float xViewport = Random.Range(spawnXMargin, 1f - spawnXMargin);
         Vector3 spawnPos = cam.ViewportToWorldPoint(new Vector3(xViewport, 1.1f, Mathf.Abs(cam.transform.position.z)));
         spawnPos.z = 0f;
-        Instantiate(coinPrefab, spawnPos, Quaternion.identity);
+        if (coinPool != null)
+        {
+            coinPool.SpawnFromPool(spawnPos);
+        }
+        else
+        {
+            Instantiate(coinPrefab, spawnPos, Quaternion.identity);
+        }
     }
 }
