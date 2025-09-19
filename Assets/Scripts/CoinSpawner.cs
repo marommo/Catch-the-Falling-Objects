@@ -4,7 +4,10 @@ using System.Collections;
 public class CoinSpawner : MonoBehaviour
 {
     public GameObject coinPrefab;
+    public GameObject specialCoinPrefab; // optional special coin that gives extra points
     public CoinPool coinPool; // optional, assign in inspector to use pooling
+    [Range(0f, 1f)]
+    public float specialChance = 0.15f; // 15% chance by default (raised to make testing easier)
     public float spawnInterval = 1.0f;
     public float spawnXMargin = 0.05f;
     public float minSpawnInterval = 0.25f; // לא נרצה שייפתחו מטבעות יותר מהר מזה
@@ -46,19 +49,43 @@ public class CoinSpawner : MonoBehaviour
         float xViewport = Random.Range(spawnXMargin, 1f - spawnXMargin);
         Vector3 spawnPos = cam.ViewportToWorldPoint(new Vector3(xViewport, 1.1f, Mathf.Abs(cam.transform.position.z)));
         spawnPos.z = 0f;
-        // Revert: always instantiate new coins to restore original behavior
+        // Decide whether to spawn a special coin
+        bool spawnSpecial = (specialCoinPrefab != null) && (Random.value < specialChance);
+
+        // spawn using the regular coin prefab/pool so timing/order is identical
+        GameObject spawned = null;
         if (coinPool != null)
         {
-            GameObject spawned = coinPool.SpawnFromPool(spawnPos);
+            spawned = coinPool.SpawnFromPool(spawnPos);
             if (spawned == null)
             {
-                // fallback to Instantiate if pool couldn't spawn
-                Instantiate(coinPrefab, spawnPos, Quaternion.identity);
+                spawned = Instantiate(coinPrefab, spawnPos, Quaternion.identity);
             }
         }
         else
         {
-            Instantiate(coinPrefab, spawnPos, Quaternion.identity);
+            spawned = Instantiate(coinPrefab, spawnPos, Quaternion.identity);
+        }
+
+        if (spawned != null)
+        {
+            // if we should make this one special, configure it now
+            if (spawnSpecial)
+            {
+                Debug.Log($"CoinSpawner: converting spawned coin to SPECIAL at x={spawnPos.x:F2}");
+                Coin c = spawned.GetComponent<Coin>();
+                if (c != null)
+                {
+                    // use the sprite from specialCoinPrefab's SpriteRenderer if available
+                    Sprite specialSprite = null;
+                    if (specialCoinPrefab != null)
+                    {
+                        SpriteRenderer spr = specialCoinPrefab.GetComponent<SpriteRenderer>();
+                        if (spr != null) specialSprite = spr.sprite;
+                    }
+                    c.SetAsSpecial(specialSprite, 3);
+                }
+            }
         }
 
         // inform GameManager that a coin was spawned (do this after pool/instantiate)

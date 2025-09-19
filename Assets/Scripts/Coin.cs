@@ -2,9 +2,15 @@ using UnityEngine;
 
 public class Coin : MonoBehaviour
 {
+    public int value = 1; // how many points this coin gives when collected (default 1)
     public float fallSpeed = 2f;         // מהירות בסיסית
     public float speedIncrease = 0.5f;   // תוספת מהירות לכל 20 נקודות
     public float maxExtraSpeed = 3f;     // גבול למהירות הנוספת
+    [HideInInspector]
+    public bool isSpecial = false; // set at spawn time
+
+    [Header("Internal - do not edit usually")]
+    public Sprite defaultSprite; // stored from Awake to allow resetting after special
 
     void Update()
     {
@@ -34,7 +40,7 @@ public class Coin : MonoBehaviour
                 if (GameManager.Instance != null) GameManager.Instance.RegisterExitedCoin();
                 else
                 {
-                    GameManager gm = FindObjectOfType<GameManager>();
+                    GameManager gm = FindAnyObjectByType<GameManager>();
                     if (gm != null) gm.RegisterExitedCoin();
                 }
 
@@ -43,7 +49,7 @@ public class Coin : MonoBehaviour
                 if (pool != null) pool.ReturnToPool(gameObject);
                 else
                 {
-                    CoinPool anyPool = FindObjectOfType<CoinPool>();
+                    CoinPool anyPool = FindAnyObjectByType<CoinPool>();
                     if (anyPool != null) anyPool.ReturnToPool(gameObject);
                     else Destroy(gameObject);
                 }
@@ -59,16 +65,47 @@ public class Coin : MonoBehaviour
     {
         // reset handled flag when coin is reused from pool
         handled = false;
+        // reset special state when reused
+        if (isSpecial)
+        {
+            ResetToDefault();
+        }
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    void Awake()
+    {
+        // store default sprite for this coin instance
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null) defaultSprite = sr.sprite;
+    }
+
+    /// <summary>
+    /// Mark this coin as special: change sprite and value.
+    /// </summary>
+    public void SetAsSpecial(Sprite specialSprite, int specialValue)
+    {
+        isSpecial = true;
+        value = specialValue;
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null && specialSprite != null) sr.sprite = specialSprite;
+    }
+
+    public void ResetToDefault()
+    {
+        isSpecial = false;
+        value = 1;
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null && defaultSprite != null) sr.sprite = defaultSprite;
+    }
+
+    protected virtual void OnTriggerEnter2D(Collider2D other)
     {
         if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
 
         if (other.CompareTag("Player"))
         {
-            Debug.Log("Coin collided with Player -> adding score");
-            GameManager.AddScoreStatic(1);
+                Debug.Log($"Coin collected by player. Value: {value}");
+                GameManager.AddScoreStatic(value);
 
             // mark handled to avoid double processing
             handled = true;
@@ -82,7 +119,7 @@ public class Coin : MonoBehaviour
             else
             {
                 // try find any pool in scene
-                CoinPool anyPool = FindObjectOfType<CoinPool>();
+                CoinPool anyPool = FindAnyObjectByType<CoinPool>();
                 if (anyPool != null) anyPool.ReturnToPool(gameObject);
                 else Destroy(gameObject);
             }

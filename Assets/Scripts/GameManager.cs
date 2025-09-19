@@ -42,7 +42,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        GameManager gm = FindObjectOfType<GameManager>();
+            GameManager gm = FindAnyObjectByType<GameManager>();
         if (gm != null) gm.RegisterExitedCoin();
         else Debug.LogWarning("RegisterExited called but GameManager not found in scene");
     }
@@ -56,7 +56,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        GameManager gm = FindObjectOfType<GameManager>();
+                    GameManager gm = FindAnyObjectByType<GameManager>();
         if (gm != null) gm.AddScore(amount);
         else Debug.LogWarning("AddScore called but GameManager not found in scene");
     }
@@ -99,7 +99,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        GameManager gm = FindObjectOfType<GameManager>();
+                    GameManager gm = FindAnyObjectByType<GameManager>();
         if (gm != null) gm.RegisterSpawnedCoin();
         else Debug.LogWarning("RegisterSpawned called but GameManager not found in scene");
     }

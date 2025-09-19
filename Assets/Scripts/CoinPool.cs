@@ -42,6 +42,7 @@ public class CoinPool : MonoBehaviour
                 // reset coin state if present
                 Coin c = go.GetComponent<Coin>();
                 if (c != null) c.handled = false;
+                    if (c != null) c.ResetToDefault();
                 go.SetActive(true);
                 return go;
             }

@@ -35,12 +35,12 @@ public class GameBottomDetector : MonoBehaviour
             {
                 pool.ReturnToPool(other.gameObject);
             }
-            else
-            {
-                CoinPool anyPool = FindObjectOfType<CoinPool>();
-                if (anyPool != null) anyPool.ReturnToPool(other.gameObject);
-                else Destroy(other.gameObject);
-            }
+                else
+                {
+                    CoinPool anyPool = FindAnyObjectByType<CoinPool>();
+                    if (anyPool != null) anyPool.ReturnToPool(other.gameObject);
+                    else Destroy(other.gameObject);
+                }
         }
     }
 
@@ -64,7 +64,7 @@ public class GameBottomDetector : MonoBehaviour
                 if (GameManager.Instance != null) GameManager.Instance.RegisterExitedCoin();
                 else
                 {
-                    GameManager gm = FindObjectOfType<GameManager>();
+                    GameManager gm = FindAnyObjectByType<GameManager>();
                     if (gm != null) gm.RegisterExitedCoin();
                 }
 
@@ -73,7 +73,7 @@ public class GameBottomDetector : MonoBehaviour
                 if (pool != null) pool.ReturnToPool(coin.gameObject);
                 else
                 {
-                    CoinPool anyPool = FindObjectOfType<CoinPool>();
+                    CoinPool anyPool = FindAnyObjectByType<CoinPool>();
                     if (anyPool != null) anyPool.ReturnToPool(coin.gameObject);
                     else Destroy(coin.gameObject);
                 }
