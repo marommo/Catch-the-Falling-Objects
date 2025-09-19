@@ -24,18 +24,10 @@ public class GameBottomDetector : MonoBehaviour
 
         // Expect coins to have a tag or component 'Coin' — we check by component for safety
         Coin coin = other.GetComponent<Coin>();
-        if (coin != null && !coin.handled)
+            if (coin != null && !coin.handled)
         {
             Debug.Log("BottomDetector: coin entered trigger -> register exited coin");
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.RegisterExitedCoin();
-            }
-            else
-            {
-                GameManager gm = FindObjectOfType<GameManager>();
-                if (gm != null) gm.RegisterExitedCoin();
-            }
+            GameManager.RegisterExited();
 
             // Return coin to pool if possible to avoid instantiation overhead
             CoinPool pool = other.GetComponentInParent<CoinPool>();

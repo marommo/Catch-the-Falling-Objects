@@ -46,13 +46,9 @@ public class CoinSpawner : MonoBehaviour
         float xViewport = Random.Range(spawnXMargin, 1f - spawnXMargin);
         Vector3 spawnPos = cam.ViewportToWorldPoint(new Vector3(xViewport, 1.1f, Mathf.Abs(cam.transform.position.z)));
         spawnPos.z = 0f;
-        if (coinPool != null)
-        {
-            coinPool.SpawnFromPool(spawnPos);
-        }
-        else
-        {
-            Instantiate(coinPrefab, spawnPos, Quaternion.identity);
-        }
+        // Revert: always instantiate new coins to restore original behavior
+        Instantiate(coinPrefab, spawnPos, Quaternion.identity);
+        // inform GameManager that a coin was spawned
+        GameManager.RegisterSpawned();
     }
 }

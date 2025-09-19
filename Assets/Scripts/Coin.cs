@@ -68,15 +68,7 @@ public class Coin : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             Debug.Log("Coin collided with Player -> adding score");
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.AddScore(1);
-            }
-            else
-            {
-                GameManager gm = FindObjectOfType<GameManager>();
-                if (gm != null) gm.AddScore(1);
-            }
+            GameManager.AddScoreStatic(1);
 
             // mark handled to avoid double processing
             handled = true;
