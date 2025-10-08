@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     [Header("Game Over UI")]
     public GameObject gameOverPanel; // panel to show on game over (set inactive in editor)
     public TextMeshProUGUI gameOverScoreText;
+    public TextMeshProUGUI gameOverHighScoreText; // new: show the previous/new high score on Game Over
     public TextMeshProUGUI gameOverMessageText; // congratulations / new high score message
     public TextMeshProUGUI gameOverTitleText; // title text (e.g. "GAME OVER")
     public string mainMenuSceneName = "MainMenu"; // scene name to load after game over
@@ -161,12 +162,17 @@ public class GameManager : MonoBehaviour
 
             if (gameOverScoreText != null) gameOverScoreText.text = "Score: " + score;
 
-            // high score check: show congratulations only if it's a new high score.
+            // show high score (previous or updated)
             int prevHigh = PlayerPrefs.GetInt("HighScore", 0);
+            if (gameOverHighScoreText != null) gameOverHighScoreText.text = "High Score: " + prevHigh;
+
+            // high score check: show congratulations only if it's a new high score.
             if (score > prevHigh)
             {
                 PlayerPrefs.SetInt("HighScore", score);
                 PlayerPrefs.Save();
+                // update displayed high score to the new value
+                if (gameOverHighScoreText != null) gameOverHighScoreText.text = "High Score: " + score;
                 if (gameOverMessageText != null) gameOverMessageText.text = "congratulations"; // congratulations in Hebrew
             }
             else
@@ -252,6 +258,21 @@ public class GameManager : MonoBehaviour
         {
             msgTxt.text = "";
         }
+
+        // create and show high score text in fallback UI
+        GameObject highGO = new GameObject("GameOverHighScore");
+        highGO.transform.SetParent(panelGO.transform, false);
+        RectTransform highRT = highGO.AddComponent<RectTransform>();
+        highRT.anchorMin = new Vector2(0.1f, 0.35f);
+        highRT.anchorMax = new Vector2(0.9f, 0.45f);
+        highRT.offsetMin = Vector2.zero;
+        highRT.offsetMax = Vector2.zero;
+        Text highTxt = highGO.AddComponent<Text>();
+        highTxt.alignment = TextAnchor.MiddleCenter;
+        highTxt.fontSize = 28;
+        highTxt.color = Color.yellow;
+        highTxt.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        highTxt.text = "High Score: " + previousHigh.ToString();
     }
 
     System.Collections.IEnumerator GameOverSequence()
